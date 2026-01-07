@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECモール売上分析</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'Hiragino Sans', sans-serif;
+            background-color: #ffffff;
+            color: #1a1a1a;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            border-bottom: 2px solid #e5e5e5;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .period-info {
+            font-size: 13px;
+            color: #666;
+        }
+
+        /* Filters */
+        .filters {
+            background-color: #f5f5f5;
+            border: 1px solid #e5e5e5;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-item label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #666;
+            min-width: 40px;
+        }
+
+        .filter-item input,
+        .filter-item select {
+            font-size: 13px;
+            padding: 5px 8px;
+            border: 1px solid #ccc;
+            background-color: white;
+        }
+
+        .filter-item input:focus,
+        .filter-item select:focus {
+            outline: 2px solid #0066cc;
+            outline-offset: -2px;
+        }
+
+        .btn-filter {
+            background-color: #333;
+            color: white;
+            border: none;
+            padding: 6px 20px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-left: auto;
+        }
+
+        .btn-filter:hover {
+            background-color: #000;
+        }
+
+        .btn-filter:focus {
+            outline: 2px solid #0066cc;
+            outline-offset: 2px;
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .kpi {
+            background-color: #fafafa;
+            border: 1px solid #e5e5e5;
+            padding: 20px;
+        }
+
+        .kpi-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .kpi-sub {
+            font-size: 12px;
+            color: #666;
+            display: flex;
+            gap: 12px;
+        }
+
+        .kpi-change {
+            font-weight: 500;
+        }
+
+        .kpi-change.positive {
+            color: #0a7c0a;
+        }
+
+        .kpi-change.negative {
+            color: #d32f2f;
+        }
+
+        .kpi-ratio {
+            color: #666;
+        }
+
+        .kpi-roas {
+            font-weight: 500;
+            color: #333;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            background-color: white;
+            border: 1px solid #e5e5e5;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .chart-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .legend {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 12px;
+        }
+
+        .legend-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .legend-label {
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend-box {
+            width: 12px;
+            height: 12px;
+            display: inline-block;
+        }
+
+        .legend-box.amazon {
+            background-color: #FF8C00;
+        }
+
+        .legend-box.rakuten {
+            background-color: #BF0000;
+        }
+
+        .legend-box.qoo10 {
+            background-color: #0066CC;
+        }
+
+        .legend-line {
+            width: 16px;
+            height: 2px;
+            display: inline-block;
+        }
+
+        .legend-line.mall {
+            background-color: #00A550;
+        }
+
+        .legend-line.x {
+            background-color: #333333;
+        }
+
+        .legend-line.tiktok {
+            background-color: #DC143C;
+        }
+
+        .legend-separator {
+            width: 1px;
+            height: 16px;
+            background-color: #e5e5e5;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+            padding-top: 30px;
+        }
+
+        /* Analysis Grid */
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .analysis-card {
+            background-color: white;
+            border: 1px solid #e5e5e5;
+            padding: 20px;
+        }
+
+        .analysis-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        /* Data Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 8px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .data-table th {
+            font-weight: 600;
+            color: #666;
+            background-color: #f5f5f5;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table td {
+            color: #1a1a1a;
+        }
+
+        .data-table td.positive {
+            color: #0a7c0a;
+            font-weight: 500;
+        }
+
+        .data-table td.negative {
+            color: #d32f2f;
+            font-weight: 500;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: #fafafa;
+        }
+
+        /* Insights */
+        .insights {
+            background-color: #f5f5f5;
+            border: 1px solid #e5e5e5;
+            padding: 25px;
+        }
+
+        .insights h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .insights ul {
+            list-style: none;
+        }
+
+        .insights li {
+            font-size: 14px;
+            color: #1a1a1a;
+            padding-left: 20px;
+            position: relative;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .insights li:before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #666;
+            font-weight: bold;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .filter-item {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .btn-filter {
+                width: 100%;
+                margin-left: 0;
+                margin-top: 10px;
+            }
+            
+            .chart-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .legend {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            
+            .legend-separator {
+                display: none;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                font-size: 12px;
+            }
+            
+            .filters {
+                display: none;
+            }
+            
+            .container {
+                max-width: 100%;
+            }
+            
+            .kpi-grid,
+            .analysis-grid {
+                break-inside: avoid;
+            }
+            
+            .chart-container {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>ECモール売上分析</h1>
+            <div class="period-info">2024年12月25日 - 2025年1月5日</div>
+        </header>
+
+        <section class="filters">
+            <div class="filter-item">
+                <label>期間</label>
+                <input type="date" id="date-start" value="2024-12-25">
+                <span>-</span>
+                <input type="date" id="date-end" value="2025-01-05">
+            </div>
+            <div class="filter-item">
+                <label>商品</label>
+                <select id="product-filter">
+                    <option value="all">全商品</option>
+                    <option value="product-a">商品A</option>
+                    <option value="product-b">商品B</option>
+                </select>
+            </div>
+            <div class="filter-item">
+                <label>SKU</label>
+                <select id="sku-filter">
+                    <option value="all">全SKU</option>
+                    <option value="sku-001">SKU-001</option>
+                    <option value="sku-002">SKU-002</option>
+                </select>
+            </div>
+            <button id="apply-filter" class="btn-filter">適用</button>
+        </section>
+
+        <section class="kpi-grid">
+            <div class="kpi">
+                <div class="kpi-label">合計売上</div>
+                <div class="kpi-value" id="total-sales">2,450万円</div>
+                <div class="kpi-sub">
+                    <span class="kpi-change positive">前年比 +12.5%</span>
+                </div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-label">モール内広告費</div>
+                <div class="kpi-value" id="mall-ads">459万円</div>
+                <div class="kpi-sub">
+                    <span class="kpi-ratio">売上比 18.7%</span>
+                    <span class="kpi-change positive">前年比 +8.3%</span>
+                </div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-label">外部広告費</div>
+                <div class="kpi-value" id="external-ads">147万円</div>
+                <div class="kpi-sub">
+                    <span class="kpi-ratio">売上比 6.0%</span>
+                    <span class="kpi-change negative">前年比 -5.2%</span>
+                </div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-label">広告費合計</div>
+                <div class="kpi-value" id="total-ads">606万円</div>
+                <div class="kpi-sub">
+                    <span class="kpi-ratio">売上比 24.7%</span>
+                    <span class="kpi-roas">ROAS 4.0</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="chart-container">
+            <div class="chart-header">
+                <h2>売上・広告費推移（日次）</h2>
+                <div class="legend">
+                    <div class="legend-group">
+                        <span class="legend-label">売上</span>
+                        <span class="legend-item">
+                            <span class="legend-box amazon"></span>Amazon
+                        </span>
+                        <span class="legend-item">
+                            <span class="legend-box rakuten"></span>楽天
+                        </span>
+                        <span class="legend-item">
+                            <span class="legend-box qoo10"></span>Qoo10
+                        </span>
+                    </div>
+                    <div class="legend-separator"></div>
+                    <div class="legend-group">
+                        <span class="legend-label">広告費</span>
+                        <span class="legend-item">
+                            <span class="legend-line mall"></span>モール内
+                        </span>
+                        <span class="legend-item">
+                            <span class="legend-line x"></span>X
+                        </span>
+                        <span class="legend-item">
+                            <span class="legend-line tiktok"></span>TikTok
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="mainChart"></canvas>
+            </div>
+        </section>
+
+        <section class="analysis-grid">
+            <div class="analysis-card">
+                <h3>モール別売上構成</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>モール</th>
+                            <th>売上</th>
+                            <th>構成比</th>
+                            <th>前年比</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Amazon</td>
+                            <td>1,176万円</td>
+                            <td>48.0%</td>
+                            <td class="positive">+35.0%</td>
+                        </tr>
+                        <tr>
+                            <td>楽天</td>
+                            <td>784万円</td>
+                            <td>32.0%</td>
+                            <td class="negative">-8.6%</td>
+                        </tr>
+                        <tr>
+                            <td>Qoo10</td>
+                            <td>490万円</td>
+                            <td>20.0%</td>
+                            <td class="negative">-20.0%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="analysis-card">
+                <h3>広告効率指標</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>広告種別</th>
+                            <th>投下費用</th>
+                            <th>ROAS</th>
+                            <th>評価</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>モール内広告</td>
+                            <td>459万円</td>
+                            <td>2.8</td>
+                            <td>良好</td>
+                        </tr>
+                        <tr>
+                            <td>X広告</td>
+                            <td>85万円</td>
+                            <td>2.1</td>
+                            <td>採算ライン</td>
+                        </tr>
+                        <tr>
+                            <td>TikTok広告</td>
+                            <td>62万円</td>
+                            <td class="negative">0.8</td>
+                            <td class="negative">要改善</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="insights">
+            <h3>主要インサイト</h3>
+            <ul>
+                <li>Amazon売上が全体の48%を占め、前年比+35%と最も成長</li>
+                <li>TikTok広告のROAS 0.8は赤字水準。即座の停止を推奨</li>
+                <li>セール開始（12/28）で売上1.5倍、外部広告開始（1/2）でさらに1.3倍に拡大</li>
+                <li>Qoo10は広告依存度22%と過度に高く、施策の見直しが必要</li>
+            </ul>
+        </section>
+    </div>
+
+    <script>
+        // グローバル設定
+        Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
+        Chart.defaults.font.size = 12;
+        Chart.defaults.color = '#666';
+
+        // データ定義
+        const chartData = {
+            labels: ['12/25', '12/26', '12/27', '12/28', '12/29', '12/30', '12/31', '1/1', '1/2', '1/3', '1/4', '1/5'],
+            sales: {
+                amazon: [120, 135, 150, 220, 195, 190, 210, 180, 280, 250, 215, 195],
+                rakuten: [80, 85, 95, 140, 125, 120, 130, 110, 180, 160, 135, 125],
+                qoo10: [40, 45, 50, 75, 65, 65, 70, 60, 95, 85, 70, 65]
+            },
+            advertising: {
+                mall: [25, 28, 30, 42, 38, 38, 40, 35, 55, 48, 42, 38],
+                x: [0, 0, 0, 0, 0, 0, 0, 0, 25, 22, 20, 18],
+                tiktok: [0, 0, 0, 0, 0, 0, 0, 0, 18, 16, 15, 13]
+            },
+            events: [
+                { date: '12/28', label: 'セール開始' },
+                { date: '1/2', label: '広告開始' }
+            ]
+        };
+
+        // カラーパレット（ビジネス向け・彩度控えめ）
+        const colors = {
+            amazon: '#FF8C00',
+            rakuten: '#BF0000',
+            qoo10: '#0066CC',
+            mallAds: '#00A550',
+            xAds: '#333333',
+            tiktokAds: '#DC143C'
+        };
+
+        // Chart.js設定
+        const chartConfig = {
+            type: 'bar',
+            data: {
+                labels: chartData.labels,
+                datasets: [
+                    // 売上データ（積み上げ棒グラフ）
+                    {
+                        label: 'Amazon',
+                        data: chartData.sales.amazon,
+                        backgroundColor: colors.amazon,
+                        borderWidth: 0,
+                        stack: 'sales',
+                        yAxisID: 'y-sales',
+                        barPercentage: 0.85
+                    },
+                    {
+                        label: '楽天',
+                        data: chartData.sales.rakuten,
+                        backgroundColor: colors.rakuten,
+                        borderWidth: 0,
+                        stack: 'sales',
+                        yAxisID: 'y-sales',
+                        barPercentage: 0.85
+                    },
+                    {
+                        label: 'Qoo10',
+                        data: chartData.sales.qoo10,
+                        backgroundColor: colors.qoo10,
+                        borderWidth: 0,
+                        stack: 'sales',
+                        yAxisID: 'y-sales',
+                        barPercentage: 0.85
+                    },
+                    // 広告費データ（折れ線グラフ）
+                    {
+                        label: 'モール内広告費',
+                        data: chartData.advertising.mall,
+                        type: 'line',
+                        borderColor: colors.mallAds,
+                        backgroundColor: 'transparent',
+                        borderWidth: 2.5,
+                        pointRadius: 3,
+                        pointHoverRadius: 4,
+                        pointBackgroundColor: colors.mallAds,
+                        pointBorderWidth: 0,
+                        tension: 0,
+                        yAxisID: 'y-ads',
+                        order: 0  // 最前面に表示
+                    },
+                    {
+                        label: 'X広告費',
+                        data: chartData.advertising.x,
+                        type: 'line',
+                        borderColor: colors.xAds,
+                        backgroundColor: 'transparent',
+                        borderWidth: 2,
+                        pointRadius: 3,
+                        pointHoverRadius: 4,
+                        pointBackgroundColor: colors.xAds,
+                        pointBorderWidth: 0,
+                        tension: 0,
+                        yAxisID: 'y-ads',
+                        order: 0  // 最前面に表示
+                    },
+                    {
+                        label: 'TikTok広告費',
+                        data: chartData.advertising.tiktok,
+                        type: 'line',
+                        borderColor: colors.tiktokAds,
+                        backgroundColor: 'transparent',
+                        borderWidth: 2,
+                        pointRadius: 3,
+                        pointHoverRadius: 4,
+                        pointBackgroundColor: colors.tiktokAds,
+                        pointBorderWidth: 0,
+                        tension: 0,
+                        yAxisID: 'y-ads',
+                        order: 0  // 最前面に表示
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                layout: {
+                    padding: {
+                        top: 30,
+                        bottom: 10,
+                        left: 0,
+                        right: 0
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                        titleColor: '#1a1a1a',
+                        bodyColor: '#666',
+                        borderColor: '#e5e5e5',
+                        borderWidth: 1,
+                        titleFont: {
+                            size: 13,
+                            weight: 600
+                        },
+                        bodyFont: {
+                            size: 12
+                        },
+                        padding: 12,
+                        displayColors: true,
+                        boxPadding: 4,
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.dataset.label || '';
+                                const value = context.parsed.y;
+                                if (value !== null) {
+                                    return label + ': ' + value.toLocaleString() + '万円';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            color: '#f0f0f0',
+                            drawBorder: true,
+                            borderColor: '#e5e5e5'
+                        },
+                        ticks: {
+                            font: {
+                                size: 11
+                            },
+                            color: '#666'
+                        }
+                    },
+                    'y-sales': {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        stacked: true,
+                        title: {
+                            display: true,
+                            text: '売上（万円）',
+                            font: {
+                                size: 12,
+                                weight: 600
+                            },
+                            color: '#1a1a1a'
+                        },
+                        grid: {
+                            color: '#f0f0f0',
+                            drawBorder: true,
+                            borderColor: '#e5e5e5'
+                        },
+                        ticks: {
+                            font: {
+                                size: 11
+                            },
+                            color: '#666',
+                            callback: function(value) {
+                                return value.toLocaleString();
+                            }
+                        },
+                        min: 0,
+                        max: 600
+                    },
+                    'y-ads': {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        title: {
+                            display: true,
+                            text: '広告費（万円）',
+                            font: {
+                                size: 12,
+                                weight: 600
+                            },
+                            color: '#1a1a1a'
+                        },
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                size: 11
+                            },
+                            color: '#666',
+                            callback: function(value) {
+                                return value.toLocaleString();
+                            }
+                        },
+                        min: 0,
+                        max: 80
+                    }
+                }
+            },
+            plugins: [{
+                id: 'eventAnnotations',
+                afterDraw: function(chart) {
+                    const ctx = chart.ctx;
+                    const chartArea = chart.chartArea;
+                    const xScale = chart.scales.x;
+                    
+                    ctx.save();
+                    
+                    chartData.events.forEach(event => {
+                        const index = chartData.labels.indexOf(event.date);
+                        if (index !== -1) {
+                            const x = xScale.getPixelForValue(index);
+                            
+                            // イベントライン（点線）
+                            ctx.strokeStyle = '#ccc';
+                            ctx.lineWidth = 1;
+                            ctx.setLineDash([3, 3]);
+                            ctx.beginPath();
+                            ctx.moveTo(x, chartArea.top);
+                            ctx.lineTo(x, chartArea.bottom);
+                            ctx.stroke();
+                            
+                            // イベントラベル
+                            ctx.fillStyle = '#666';
+                            ctx.font = '500 11px -apple-system, sans-serif';
+                            ctx.textAlign = 'left';
+                            ctx.textBaseline = 'bottom';
+                            ctx.setLineDash([]);
+                            
+                            // 縦棒記号
+                            ctx.fillText('│', x - 2, chartArea.top - 5);
+                            
+                            // ラベルテキスト
+                            ctx.fillText(event.date + ' ' + event.label, x + 5, chartArea.top - 5);
+                        }
+                    });
+                    
+                    ctx.restore();
+                }
+            }]
+        };
+
+        // メインチャート初期化
+        let mainChart;
+
+        // DOM読み込み完了後の処理
+        document.addEventListener('DOMContentLoaded', function() {
+            // チャート描画
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            mainChart = new Chart(ctx, chartConfig);
+            
+            // フィルター適用イベント
+            document.getElementById('apply-filter').addEventListener('click', applyFilter);
+            
+            // 初期KPI計算
+            updateKPIs();
+        });
+
+        // フィルター適用
+        function applyFilter() {
+            // 実際の実装では、フィルター条件に基づいてデータを再取得
+            const startDate = document.getElementById('date-start').value;
+            const endDate = document.getElementById('date-end').value;
+            const product = document.getElementById('product-filter').value;
+            const sku = document.getElementById('sku-filter').value;
+            
+            console.log('フィルター適用:', { startDate, endDate, product, sku });
+            
+            // チャート更新
+            mainChart.update('none');
+            
+            // KPI更新
+            updateKPIs();
+        }
+
+        // KPI計算・更新
+        function updateKPIs() {
+            // 売上合計
+            const totalSales = calculateTotalSales();
+            document.getElementById('total-sales').textContent = totalSales.toLocaleString() + '万円';
+            
+            // モール内広告費
+            const mallAds = calculateTotalMallAds();
+            document.getElementById('mall-ads').textContent = mallAds.toLocaleString() + '万円';
+            
+            // 外部広告費
+            const externalAds = calculateTotalExternalAds();
+            document.getElementById('external-ads').textContent = externalAds.toLocaleString() + '万円';
+            
+            // 広告費合計
+            const totalAds = mallAds + externalAds;
+            document.getElementById('total-ads').textContent = totalAds.toLocaleString() + '万円';
+        }
+
+        // 売上合計計算
+        function calculateTotalSales() {
+            let total = 0;
+            for (let key in chartData.sales) {
+                total += chartData.sales[key].reduce((a, b) => a + b, 0);
+            }
+            return total;
+        }
+
+        // モール内広告費合計計算
+        function calculateTotalMallAds() {
+            return chartData.advertising.mall.reduce((a, b) => a + b, 0);
+        }
+
+        // 外部広告費合計計算
+        function calculateTotalExternalAds() {
+            const xTotal = chartData.advertising.x.reduce((a, b) => a + b, 0);
+            const tiktokTotal = chartData.advertising.tiktok.reduce((a, b) => a + b, 0);
+            return xTotal + tiktokTotal;
+        }
+
+        // ウィンドウリサイズ対応
+        window.addEventListener('resize', function() {
+            if (mainChart) {
+                mainChart.resize();
+            }
+        });
+    </script>
+</body>
+</html>

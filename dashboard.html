@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECモール売上分析</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>ECモール売上分析</h1>
+            <div class="period-info">2024年12月25日 - 2025年1月5日</div>
+        </header>
+
+        <section class="filters">
+            <div class="filter-item">
+                <label>期間</label>
+                <input type="date" id="date-start" value="2024-12-25">
+                <span>-</span>
+                <input type="date" id="date-end" value="2025-01-05">
+            </div>
+            <div class="filter-item">
+                <label>商品</label>
+                <select id="product-filter">
+                    <option value="all">全商品</option>
+                    <option value="product-a">商品A</option>
+                    <option value="product-b">商品B</option>
+                </select>
+            </div>
+            <div class="filter-item">
+                <label>SKU</label>
+                <select id="sku-filter">
+                    <option value="all">全SKU</option>
+                    <option value="sku-001">SKU-001</option>
+                    <option value="sku-002">SKU-002</option>
+                </select>
+            </div>
+            <button id="apply-filter" class="btn-filter">適用</button>
+        </section>
+
+        <section class="kpi-grid">
+            <div class="kpi">
+                <div class="kpi-label">合計売上</div>
+                <div class="kpi-value" id="total-sales">2,450万円</div>
+                <div class="kpi-sub">
+                    <span class="kpi-change positive">前年比 +12.5%</span>
+                </div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-label">モール内広告費</div>
+                <div class="kpi-value" id="mall-ads">459万円</div>
+                <div class="kpi-sub">
+                    <span class="kpi-ratio">売上比 18.7%</span>
+                    <span class="kpi-change positive">前年比 +8.3%</span>
+                </div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-label">外部広告費</div>
+                <div class="kpi-value" id="external-ads">147万円</div>
+                <div class="kpi-sub">
+                    <span class="kpi-ratio">売上比 6.0%</span>
+                    <span class="kpi-change negative">前年比 -5.2%</span>
+                </div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-label">広告費合計</div>
+                <div class="kpi-value" id="total-ads">606万円</div>
+                <div class="kpi-sub">
+                    <span class="kpi-ratio">売上比 24.7%</span>
+                    <span class="kpi-roas">ROAS 4.0</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="chart-container">
+            <div class="chart-header">
+                <h2>売上・広告費推移（日次）</h2>
+                <div class="legend">
+                    <div class="legend-group">
+                        <span class="legend-label">売上</span>
+                        <span class="legend-item">
+                            <span class="legend-box amazon"></span>Amazon
+                        </span>
+                        <span class="legend-item">
+                            <span class="legend-box rakuten"></span>楽天
+                        </span>
+                        <span class="legend-item">
+                            <span class="legend-box qoo10"></span>Qoo10
+                        </span>
+                    </div>
+                    <div class="legend-separator"></div>
+                    <div class="legend-group">
+                        <span class="legend-label">広告費</span>
+                        <span class="legend-item">
+                            <span class="legend-line mall"></span>モール内
+                        </span>
+                        <span class="legend-item">
+                            <span class="legend-line x"></span>X
+                        </span>
+                        <span class="legend-item">
+                            <span class="legend-line tiktok"></span>TikTok
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="mainChart"></canvas>
+            </div>
+        </section>
+
+        <section class="analysis-grid">
+            <div class="analysis-card">
+                <h3>モール別売上構成</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>モール</th>
+                            <th>売上</th>
+                            <th>構成比</th>
+                            <th>前年比</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Amazon</td>
+                            <td>1,176万円</td>
+                            <td>48.0%</td>
+                            <td class="positive">+35.0%</td>
+                        </tr>
+                        <tr>
+                            <td>楽天</td>
+                            <td>784万円</td>
+                            <td>32.0%</td>
+                            <td class="negative">-8.6%</td>
+                        </tr>
+                        <tr>
+                            <td>Qoo10</td>
+                            <td>490万円</td>
+                            <td>20.0%</td>
+                            <td class="negative">-20.0%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="analysis-card">
+                <h3>広告効率指標</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>広告種別</th>
+                            <th>投下費用</th>
+                            <th>ROAS</th>
+                            <th>評価</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>モール内広告</td>
+                            <td>459万円</td>
+                            <td>2.8</td>
+                            <td>良好</td>
+                        </tr>
+                        <tr>
+                            <td>X広告</td>
+                            <td>85万円</td>
+                            <td>2.1</td>
+                            <td>採算ライン</td>
+                        </tr>
+                        <tr>
+                            <td>TikTok広告</td>
+                            <td>62万円</td>
+                            <td class="negative">0.8</td>
+                            <td class="negative">要改善</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="insights">
+            <h3>主要インサイト</h3>
+            <ul>
+                <li>Amazon売上が全体の48%を占め、前年比+35%と最も成長</li>
+                <li>TikTok広告のROAS 0.8は赤字水準。即座の停止を推奨</li>
+                <li>セール開始（12/28）で売上1.5倍、外部広告開始（1/2）でさらに1.3倍に拡大</li>
+                <li>Qoo10は広告依存度22%と過度に高く、施策の見直しが必要</li>
+            </ul>
+        </section>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>

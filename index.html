@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECモール横断ダッシュボード</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <header class="dashboard-header">
+            <h1>ECモール横断ダッシュボード</h1>
+        </header>
+
+        <!-- フィルター部分 -->
+        <div class="filter-section">
+            <div class="filter-group">
+                <label for="date-range">期間:</label>
+                <input type="date" id="date-start" value="2024-12-25">
+                <span>~</span>
+                <input type="date" id="date-end" value="2025-01-05">
+            </div>
+            <div class="filter-group">
+                <label for="product-filter">商品:</label>
+                <select id="product-filter">
+                    <option value="all">全商品</option>
+                    <option value="product-a">商品A</option>
+                    <option value="product-b">商品B</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="sku-filter">SKU:</label>
+                <select id="sku-filter">
+                    <option value="all">全SKU</option>
+                    <option value="sku-001">SKU-001</option>
+                    <option value="sku-002">SKU-002</option>
+                </select>
+            </div>
+            <button id="apply-filter">フィルター適用</button>
+        </div>
+
+        <!-- KPIカード -->
+        <div class="kpi-section">
+            <div class="kpi-card">
+                <h3>合計売上</h3>
+                <div class="kpi-value" id="total-sales">¥2,450万</div>
+                <div class="kpi-change positive">+12.5%</div>
+            </div>
+            <div class="kpi-card">
+                <h3>モール内広告費合計</h3>
+                <div class="kpi-value" id="mall-ads">¥350万</div>
+                <div class="kpi-change positive">+8.3%</div>
+            </div>
+            <div class="kpi-card">
+                <h3>外部広告費合計</h3>
+                <div class="kpi-value" id="external-ads">¥180万</div>
+                <div class="kpi-change negative">-5.2%</div>
+            </div>
+        </div>
+
+        <!-- チャート部分 -->
+        <div class="chart-section">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h2>売上・広告費推移（日次）</h2>
+                    <div class="chart-legend">
+                        <div class="legend-group sales-legend">
+                            <span class="legend-title">売上</span>
+                            <div class="legend-item">
+                                <span class="legend-color amazon"></span>
+                                <span>Amazon</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color rakuten"></span>
+                                <span>楽天</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color qoo10"></span>
+                                <span>Qoo10</span>
+                            </div>
+                        </div>
+                        <div class="legend-group ads-legend">
+                            <span class="legend-title">広告費</span>
+                            <div class="legend-item">
+                                <span class="legend-line mall-ads"></span>
+                                <span>モール内</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-line x-ads"></span>
+                                <span>X</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-line tiktok-ads"></span>
+                                <span>TikTok</span>
+                            </div>
+                        </div>
+                        <div class="legend-group event-legend">
+                            <span class="legend-title">イベント</span>
+                            <div class="legend-item">
+                                <span class="event-icon">🚩</span>
+                                <span>セール/広告</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 凡例説明 -->
+        <div class="legend-section" style="display: none;">
+            <div class="legend-group">
+                <h4>売上（積み上げ棒グラフ）</h4>
+                <div class="legend-item">
+                    <span class="legend-color amazon"></span>
+                    <span>Amazon</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color rakuten"></span>
+                    <span>楽天</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color qoo10"></span>
+                    <span>Qoo10</span>
+                </div>
+            </div>
+            <div class="legend-group">
+                <h4>広告費（折れ線グラフ）</h4>
+                <div class="legend-item">
+                    <span class="legend-line mall-ads"></span>
+                    <span>モール内広告費</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-line x-ads"></span>
+                    <span>X広告費</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-line tiktok-ads"></span>
+                    <span>TikTok広告費</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
